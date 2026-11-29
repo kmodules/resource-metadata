@@ -97,19 +97,86 @@ func NewClient(baseURL, token string, caCert []byte, kc client.Reader) (*Client,
 }
 
 func (c *Client) Identify(clusterUID string) (*kmapi.ClusterMetadata, error) {
+	md, err := c.identifyV2(clusterUID)
+	// A platform without the v2 API answers 404; one in IAM v2_only mode has no v1 route.
+	if apierrors.IsNotFound(err) {
+		md, err = c.identifyV1(clusterUID)
+	}
+	return md, err
+}
+
+const getClusterIdentityProcedure = "api/v2/akp.cluster.v2.ClusterService/GetClusterIdentity"
+
+type clusterIdentityV2 struct {
+	Identity struct {
+		UID                  string `json:"uid"`
+		Name                 string `json:"name"`
+		DisplayName          string `json:"displayName"`
+		Provider             string `json:"provider"`
+		OwnerID              string `json:"ownerId"`
+		OwnerType            string `json:"ownerType"`
+		ManagerID            string `json:"managerId"`
+		HubClusterID         string `json:"hubClusterId"`
+		CloudServiceAuthMode string `json:"cloudServiceAuthMode"`
+		License              *struct {
+			Distributor string `json:"distributor"`
+			Endpoint    string `json:"endpoint"`
+			OrgID       string `json:"orgId"`
+		} `json:"license"`
+	} `json:"identity"`
+}
+
+func (c *Client) identifyV2(clusterUID string) (*kmapi.ClusterMetadata, error) {
 	u, err := info.APIServerAddress(c.baseURL)
 	if err != nil {
 		return nil, err
 	}
 	apiEndpoint := u.String()
-	u.Path = path.Join(u.Path, "api/v1/clustersv2/identity", clusterUID)
+	u.Path = path.Join(u.Path, getClusterIdentityProcedure)
 
-	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
+	data, err := json.Marshal(map[string]string{"clusterUid": clusterUID})
 	if err != nil {
 		return nil, err
 	}
+	req, err := http.NewRequest(http.MethodPost, u.String(), bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+	body, err := c.do(req, http.MethodPost)
+	if err != nil {
+		return nil, err
+	}
+
+	var out clusterIdentityV2
+	if err = json.Unmarshal(body, &out); err != nil {
+		return nil, err
+	}
+	id := out.Identity
+	md := kmapi.ClusterMetadata{
+		UID:                  id.UID,
+		Name:                 id.Name,
+		DisplayName:          id.DisplayName,
+		Provider:             kmapi.HostingProvider(id.Provider),
+		OwnerID:              id.OwnerID,
+		OwnerType:            id.OwnerType,
+		APIEndpoint:          apiEndpoint,
+		CABundle:             string(c.caCert),
+		ManagerID:            id.ManagerID,
+		HubClusterID:         id.HubClusterID,
+		CloudServiceAuthMode: id.CloudServiceAuthMode,
+	}
+	if l := id.License; l != nil {
+		md.License = &kmapi.LicenseInfo{
+			Distributor: kmapi.LicenseDistributor(l.Distributor),
+			Endpoint:    l.Endpoint,
+			OrgID:       l.OrgID,
+		}
+	}
+	return &md, nil
+}
+
+func (c *Client) do(req *http.Request, method string) ([]byte, error) {
 	req.Header.Set("Content-Type", "application/json")
-	// add authorization header to the req
 	if c.token != "" {
 		req.Header.Add("Authorization", "Bearer "+c.token)
 	}
@@ -135,11 +202,10 @@ func (c *Client) Identify(clusterUID string) (*kmapi.ClusterMetadata, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	if resp.StatusCode != http.StatusOK {
 		return nil, apierrors.NewGenericServerResponse(
 			resp.StatusCode,
-			http.MethodGet,
+			method,
 			schema.GroupResource{Group: identityapi.GroupName, Resource: identityapi.ResourceClusterIdentities},
 			"",
 			string(body),
@@ -147,6 +213,26 @@ func (c *Client) Identify(clusterUID string) (*kmapi.ClusterMetadata, error) {
 			false,
 		)
 	}
+	return body, nil
+}
+
+func (c *Client) identifyV1(clusterUID string) (*kmapi.ClusterMetadata, error) {
+	u, err := info.APIServerAddress(c.baseURL)
+	if err != nil {
+		return nil, err
+	}
+	apiEndpoint := u.String()
+	u.Path = path.Join(u.Path, "api/v1/clustersv2/identity", clusterUID)
+
+	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+	body, err := c.do(req, http.MethodGet)
+	if err != nil {
+		return nil, err
+	}
+
 	var md kmapi.ClusterMetadata
 	err = json.Unmarshal(body, &md)
 	if err != nil {
