@@ -11,7 +11,7 @@ spec:
   columns:
   - link:
       template: |
-        {{ $cluster := .spec.cluster.name }}
+        {{ $cluster := .spec.cluster.name | default "${clustername}" }}
         {{ $group := .spec.apiType.group }}
         {{ $version := .spec.apiType.version }}
         {{ $resource := .spec.apiType.name }}
