@@ -216,7 +216,7 @@ func (in *ClusterStatusResponse) DeepCopyInto(out *ClusterStatusResponse) {
 	if in.ClusterMetadata != nil {
 		in, out := &in.ClusterMetadata, &out.ClusterMetadata
 		*out = new(v1.ClusterMetadata)
-		**out = **in
+		(*in).DeepCopyInto(*out)
 	}
 	return
 }

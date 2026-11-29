@@ -82,6 +82,20 @@ spec:
                     type: string
                   hubClusterID:
                     type: string
+                  license:
+                    properties:
+                      distributor:
+                        enum:
+                        - appscode
+                        - selfhosted
+                        type: string
+                      endpoint:
+                        description: Endpoint is the platform-api to acquire licenses
+                          from, when Distributor is selfhosted.
+                        type: string
+                      orgID:
+                        type: string
+                    type: object
                   managerID:
                     type: string
                   mode:
