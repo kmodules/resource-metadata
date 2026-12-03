@@ -5,9 +5,9 @@ metadata:
 spec:
   sections:
   - icons:
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-core.svg
+    - src: https://cdn.appscode.com/k8s/icons/menu/kubernetes.svg
       type: image/svg+xml
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-core.png
+    - src: https://cdn.appscode.com/k8s/icons/menu/kubernetes.png
       type: image/png
     items:
     - name: Nodes
@@ -88,9 +88,9 @@ spec:
     name: Helm
   - autoDiscoverAPIGroup: kubedb.com
     icons:
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-datastore.svg
+    - src: https://cdn.appscode.com/k8s/icons/menu/datastore.svg
       type: image/svg+xml
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-datastore.png
+    - src: https://cdn.appscode.com/k8s/icons/menu/datastore.png
       type: image/png
     items:
     - name: Elasticsearch
@@ -100,9 +100,9 @@ spec:
     name: Datastore
   - autoDiscoverAPIGroup: core.kubestash.com
     icons:
-    - src: https://cdn.appscode.com/k8s/icons/core.kubestash.com/backupconfigurations.svg
+    - src: https://cdn.appscode.com/k8s/icons/menu/backupconfigurations.svg
       type: image/svg+xml
-    - src: https://cdn.appscode.com/k8s/icons/core.kubestash.com/backupconfigurations.png
+    - src: https://cdn.appscode.com/k8s/icons/menu/backupconfigurations.png
       type: image/png
     items:
     - name: BackupConfiguration
@@ -112,9 +112,9 @@ spec:
     name: KubeStash Core
   - autoDiscoverAPIGroup: storage.kubestash.com
     icons:
-    - src: https://cdn.appscode.com/k8s/icons/stash.appscode.com/repositories.svg
+    - src: https://cdn.appscode.com/k8s/icons/menu/repositories.svg
       type: image/svg+xml
-    - src: https://cdn.appscode.com/k8s/icons/stash.appscode.com/repositories.png
+    - src: https://cdn.appscode.com/k8s/icons/menu/repositories.png
       type: image/png
     items:
     - name: BackupStorage
@@ -123,9 +123,9 @@ spec:
         kind: BackupStorage
     name: KubeStash Storage
   - icons:
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-networking.svg
+    - src: https://cdn.appscode.com/k8s/icons/menu/networking.svg
       type: image/svg+xml
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-networking.png
+    - src: https://cdn.appscode.com/k8s/icons/menu/networking.png
       type: image/png
     items:
     - name: Services
@@ -166,9 +166,9 @@ spec:
         kind: Secret
     name: Config
   - icons:
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-storage.svg
+    - src: https://cdn.appscode.com/k8s/icons/menu/storage.svg
       type: image/svg+xml
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-storage.png
+    - src: https://cdn.appscode.com/k8s/icons/menu/storage.png
       type: image/png
     items:
     - name: Persistent Volume Claims
@@ -189,9 +189,9 @@ spec:
     name: Storage
   - autoDiscoverAPIGroup: monitoring.coreos.com
     icons:
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-observability.svg
+    - src: https://cdn.appscode.com/k8s/icons/menu/monitoring.svg
       type: image/svg+xml
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-observability.png
+    - src: https://cdn.appscode.com/k8s/icons/menu/monitoring.png
       type: image/png
     items:
     - name: Prometheus
@@ -216,15 +216,15 @@ spec:
         kind: PodMonitor
     name: Monitoring
   - icons:
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-security.svg
+    - src: https://cdn.appscode.com/k8s/icons/menu/security.svg
       type: image/svg+xml
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-security.png
+    - src: https://cdn.appscode.com/k8s/icons/menu/security.png
       type: image/png
     items:
     - icons:
-      - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-observability.svg
+      - src: https://cdn.appscode.com/k8s/icons/menu/monitoring.svg
         type: image/svg+xml
-      - src: https://cdn.appscode.com/k8s/icons/featuresets/opscenter-observability.png
+      - src: https://cdn.appscode.com/k8s/icons/menu/monitoring.png
         type: image/png
       name: Gatekeeper Report
       path: /gatekeeper-report
@@ -236,9 +236,9 @@ spec:
     name: Security
     path: /reports.scanner.appscode.com/v1alpha1/cvereports
   - icons:
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/saas-core.svg
+    - src: https://cdn.appscode.com/k8s/icons/menu/admin.svg
       type: image/svg+xml
-    - src: https://cdn.appscode.com/k8s/icons/featuresets/saas-core.png
+    - src: https://cdn.appscode.com/k8s/icons/menu/admin.png
       type: image/png
     items:
     - name: Namespaces
