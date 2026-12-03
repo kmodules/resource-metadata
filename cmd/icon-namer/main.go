@@ -74,8 +74,12 @@ func main() {
 				$HOME/go/src/kmodules.xyz/resource-metadata/icons/acme.cert-manager.io/challenges.png
 				image/png
 		*/
+		existing := map[string]string{}
+		for _, entry := range rd.Spec.Icons {
+			existing[entry.Type] = entry.Source
+		}
 		rd.Spec.Icons = nil
-		img = fmt.Sprintf("%s/%s.svg", groupDir(rd.Spec.Resource.Group), rd.Spec.Resource.Name)
+		img = fallbackIcon(fmt.Sprintf("%s/%s.svg", groupDir(rd.Spec.Resource.Group), rd.Spec.Resource.Name), existing, "image/svg+xml")
 		if !Exists(filepath.Join(dirIcons, img)) {
 			missing = append(missing, img)
 		} else {
@@ -85,7 +89,7 @@ func main() {
 				Type:   "image/svg+xml",
 			})
 		}
-		img = fmt.Sprintf("%s/%s.png", groupDir(rd.Spec.Resource.Group), rd.Spec.Resource.Name)
+		img = fallbackIcon(fmt.Sprintf("%s/%s.png", groupDir(rd.Spec.Resource.Group), rd.Spec.Resource.Name), existing, "image/png")
 		if !Exists(filepath.Join(dirIcons, img)) {
 			missing = append(missing, img)
 		} else {
@@ -225,7 +229,7 @@ func processIcons(icons []helmshared.ImageSpec, allIcons sets.Set[string], missi
 			})
 		}
 
-		img = strings.TrimSuffix(img, ".svg") + ".png"
+		img = fallbackIcon(strings.TrimSuffix(img, ".svg")+".png", m, "image/png")
 		if !Exists(filepath.Join(dirIcons, img)) {
 			missing = append(missing, img)
 		} else {
@@ -237,6 +241,19 @@ func processIcons(icons []helmshared.ImageSpec, allIcons sets.Set[string], missi
 		}
 	}
 	return icons, missing
+}
+
+// Deduplicated icons point at a shared file whose name no longer matches the resource.
+func fallbackIcon(img string, existing map[string]string, mime string) string {
+	if Exists(filepath.Join(dirIcons, img)) {
+		return img
+	}
+	if u, ok := existing[mime]; ok && strings.HasPrefix(u, iconURLPrefix) {
+		if old := strings.TrimPrefix(u, iconURLPrefix); Exists(filepath.Join(dirIcons, old)) {
+			return old
+		}
+	}
+	return img
 }
 
 // Exists reports whether the named file or directory Exists.

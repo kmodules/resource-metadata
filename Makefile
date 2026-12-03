@@ -476,4 +476,4 @@ clean:
 .PHONY: publish-icons
 publish-icons:
 	@echo "publishing icons"
-	aws s3 sync $$(pwd)/icons s3://cdn-appscode-com/k8s/icons --delete --acl public-read
+	aws s3 sync $$(pwd)/icons s3://cdn-appscode-com/k8s/icons --acl public-read
