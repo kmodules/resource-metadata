@@ -53,3 +53,43 @@ func TestPatchConsoleProfileListsPrerequisites(t *testing.T) {
 		}
 	}
 }
+
+// SanitizeFeatureSets does not expand a feature's requirements, so the profile
+// has to list every prerequisite of what Trust Console needs itself: the agent,
+// the databases it manages (KubeDB), the gateway that exposes them
+// (catalog-manager, service-gateway-presets, external-dns-operator), their
+// backups (KubeStash) and the per-session logins (KubeVault).
+func TestTrustConsoleProfileListsPrerequisites(t *testing.T) {
+	cp, err := LoadInternalByName("trust-console")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := map[string][]string{
+		"opscenter-backup":            {"kubestash", "stash-presets"},
+		"opscenter-core":              {"license-proxyserver"},
+		"opscenter-datastore":         {"kubedb"},
+		"opscenter-networking":        {"external-dns-operator"},
+		"opscenter-secret-management": {"kubevault"},
+		"opscenter-security":          {"cert-manager", "cert-manager-csi-driver-cacerts", "trust-console-agent"},
+		"opscenter-tools":             {"sidekick"},
+		"saas-core":                   {"catalog-manager", "service-gateway-presets"},
+	}
+	if len(cp.Spec.RequiredFeatureSets) != len(want) {
+		t.Errorf("got feature sets %v, want %v", cp.Spec.RequiredFeatureSets, want)
+	}
+	for set, features := range want {
+		got := map[string]bool{}
+		for _, f := range cp.Spec.RequiredFeatureSets[set] {
+			got[f] = true
+		}
+		for _, f := range features {
+			if !got[f] {
+				t.Errorf("feature set %s is missing %s", set, f)
+			}
+		}
+		if len(got) != len(features) {
+			t.Errorf("feature set %s has %v, want %v", set, cp.Spec.RequiredFeatureSets[set], features)
+		}
+	}
+}

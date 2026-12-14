@@ -1,0 +1,28 @@
+apiVersion: ui.k8s.appscode.com/v1alpha1
+kind: ClusterProfile
+metadata:
+  name: trust-console
+spec:
+  description: This profile installs everything Trust Console needs in a managed cluster, the Trust Console agent with KubeDB, the gateway that exposes its databases, KubeStash backups and KubeVault session logins
+  requiredFeatureSets:
+    opscenter-backup:
+    - kubestash
+    - stash-presets
+    opscenter-core:
+    - license-proxyserver
+    opscenter-datastore:
+    - kubedb
+    opscenter-networking:
+    - external-dns-operator
+    opscenter-secret-management:
+    - kubevault
+    opscenter-security:
+    - cert-manager
+    - cert-manager-csi-driver-cacerts
+    - trust-console-agent
+    opscenter-tools:
+    - sidekick
+    saas-core:
+    - catalog-manager
+    - service-gateway-presets
+  title: Trust Console
