@@ -124,14 +124,18 @@ spec:
   exec:
   - alias: Primary
     command:
-    - psql
+    - bash
+    - -c
+    - psql -U "${POSTGRES_USER:-postgres}"
     container: postgres
     help: |
       \l
     serviceNameTemplate: '{{- .metadata.name -}}'
   - alias: StandBy
     command:
-    - psql
+    - bash
+    - -c
+    - psql -U "${POSTGRES_USER:-postgres}"
     container: postgres
     help: |
       \l
