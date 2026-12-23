@@ -3,7 +3,7 @@ kind: ClusterProfile
 metadata:
   name: trust-console
 spec:
-  description: This profile installs everything Trust Console needs in a managed cluster, the Trust Console agent with KubeDB, the gateway that exposes its databases, KubeStash backups and KubeVault session logins
+  description: This profile installs everything Trust Console needs in a managed cluster, the Trust Console agent with KubeDB, the gateway that exposes its databases, KubeStash backups and KubeVault session logins from the cluster's own Vault
   requiredFeatureSets:
     opscenter-backup:
     - kubestash
@@ -16,6 +16,7 @@ spec:
     - external-dns-operator
     opscenter-secret-management:
     - kubevault
+    - service-vault
     opscenter-security:
     - cert-manager
     - cert-manager-csi-driver-cacerts

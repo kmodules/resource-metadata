@@ -58,7 +58,8 @@ func TestPatchConsoleProfileListsPrerequisites(t *testing.T) {
 // has to list every prerequisite of what Trust Console needs itself: the agent,
 // the databases it manages (KubeDB), the gateway that exposes them
 // (catalog-manager, service-gateway-presets, external-dns-operator), their
-// backups (KubeStash) and the per-session logins (KubeVault).
+// backups (KubeStash) and the per-session logins (KubeVault, and the cluster's
+// own Vault server, which catalog-manager connects the databases to).
 func TestTrustConsoleProfileListsPrerequisites(t *testing.T) {
 	cp, err := LoadInternalByName("trust-console")
 	if err != nil {
@@ -70,7 +71,7 @@ func TestTrustConsoleProfileListsPrerequisites(t *testing.T) {
 		"opscenter-core":              {"license-proxyserver"},
 		"opscenter-datastore":         {"kubedb"},
 		"opscenter-networking":        {"external-dns-operator"},
-		"opscenter-secret-management": {"kubevault"},
+		"opscenter-secret-management": {"kubevault", "service-vault"},
 		"opscenter-security":          {"cert-manager", "cert-manager-csi-driver-cacerts", "trust-console-agent"},
 		"opscenter-tools":             {"sidekick"},
 		"saas-core":                   {"catalog-manager", "service-gateway-presets"},
