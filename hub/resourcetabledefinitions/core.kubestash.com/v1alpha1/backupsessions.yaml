@@ -68,6 +68,20 @@ spec:
     pathTemplate: '{{ .status.duration }}'
     priority: 3
     type: string
+  - name: Error
+    pathTemplate: |
+      {{ $error := "" }}
+      {{ with .status }}{{ if eq (.phase | default "") "Failed" }}
+        {{ $rootCauses := list "PreBackupHooksExecutionSucceeded" "BackupExecutorEnsured" "SnapshotsEnsured" }}
+        {{ range .conditions }}{{ if and (not $error) (eq (.status | default "") "False") (has .type $rootCauses) }}{{ $error = .message | default "" }}{{ end }}{{ end }}
+        {{ range .snapshots }}{{ if and (not $error) (eq (.phase | default "") "Failed") }}{{ $error = printf "Snapshot %s failed" (.name | default "") }}{{ end }}{{ end }}
+        {{ range .conditions }}{{ if and (not $error) (eq (.status | default "") "False") }}{{ $error = .message | default "" }}{{ end }}{{ end }}
+        {{ range .conditions }}{{ if and (not $error) (eq (.type | default "") "SnapshotCleanupIncomplete") (eq (.status | default "") "True") }}{{ $error = .message | default "" }}{{ end }}{{ end }}
+        {{ range .retentionPolicy }}{{ if and (not $error) (eq (.phase | default "") "FailedToApply") }}{{ $error = .error | default "" }}{{ end }}{{ end }}
+      {{ end }}{{ end }}
+      {{ $error }}
+    priority: 3
+    type: string
   - name: Age
     pathTemplate: '{{ .metadata.creationTimestamp }}'
     priority: 3

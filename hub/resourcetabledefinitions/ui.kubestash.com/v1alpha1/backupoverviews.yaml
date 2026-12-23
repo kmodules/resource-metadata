@@ -1,0 +1,97 @@
+apiVersion: meta.k8s.appscode.com/v1alpha1
+kind: ResourceTableDefinition
+metadata:
+  labels:
+    k8s.io/group: ui.kubestash.com
+    k8s.io/kind: BackupOverview
+    k8s.io/resource: backupoverviews
+    k8s.io/version: v1alpha1
+  name: ui.kubestash.com-v1alpha1-backupoverviews
+spec:
+  columns:
+  - link:
+      template: |
+        {{ $name := .metadata.name }}
+        {{ $namespace := .metadata.namespace }}
+        {{- printf "/${username}/${clustername}/core.kubestash.com/v1alpha1/backupconfigurations/%s?namespace=%s" $name $namespace -}}
+    name: Name
+    pathTemplate: '{{ .metadata.name }}'
+    priority: 3
+    sort:
+      enable: true
+      type: ""
+    type: string
+  - color:
+      template: |
+        {{ $status := .spec.health | default "" }}
+        {{ $color := "gray" }}
+        {{ if list "Healthy" | has $status }}
+          {{ $color = "success" }}
+        {{ else if list "Paused" | has $status }}
+          {{ $color = "warning" }}
+        {{ else if list "NotReady" "StorageUnreachable" "LastBackupFailed" "LogBackupFailed" "Unprotected" | has $status }}
+          {{ $color = "danger" }}
+        {{ end }}
+        {{- printf "%s" $color -}}
+    name: Health
+    pathTemplate: '{{ .spec.health }}'
+    priority: 3
+    type: string
+  - name: Methods
+    pathTemplate: '{{ .spec.methods | default list | join ", " }}'
+    priority: 3
+    type: string
+  - name: Last Backup
+    pathTemplate: |
+      {{ $time := "" }}{{ $phase := "" }}
+      {{ range .spec.sessions }}{{ with .lastBackup }}{{ if .startTime }}{{ if gt .startTime $time }}{{ $time = .startTime }}{{ $phase = .phase }}{{ end }}{{ end }}{{ end }}{{ end }}
+      {{ if $time }}{{ ((toDate "2006-01-02T15:04:05Z07:00" $time).UTC).Format "2006-01-02 15:04 MST" }}{{ with $phase }} ({{ . }}){{ end }}{{ end }}
+    priority: 3
+    type: string
+  - name: Next Schedule
+    pathTemplate: |
+      {{ $time := "" }}
+      {{ range .spec.sessions }}{{ with .nextSchedule }}{{ if or (not $time) (lt . $time) }}{{ $time = . }}{{ end }}{{ end }}{{ end }}
+      {{ if $time }}{{ ((toDate "2006-01-02T15:04:05Z07:00" $time).UTC).Format "2006-01-02 15:04 MST" }}{{ end }}
+    priority: 3
+    type: string
+  - color:
+      template: |
+        {{ $status := dig "spec" "pitr" "status" "" . }}
+        {{ $color := "gray" }}
+        {{ if list "Archiving" | has $status }}
+          {{ $color = "success" }}
+        {{ else if list "Failing" "Stopped" | has $status }}
+          {{ $color = "danger" }}
+        {{ end }}
+        {{- printf "%s" $color -}}
+    name: Log Status
+    pathTemplate: '{{ dig "spec" "pitr" "status" "" . }}'
+    priority: 3
+    type: string
+  - name: Recoverable Range
+    pathTemplate: |
+      {{ with .spec.pitr }}{{ with .window }}{{ ((toDate "2006-01-02T15:04:05Z07:00" .start).UTC).Format "2006-01-02 15:04 MST" }} to {{ ((toDate "2006-01-02T15:04:05Z07:00" .end).UTC).Format "2006-01-02 15:04 MST" }}{{ end }}{{ end }}
+    priority: 3
+    type: string
+  - description: Succeeded / failed
+    name: Log Pushes
+    pathTemplate: |
+      {{ with .spec.pitr }}{{ $ok := .succeededPushes | default 0 }}{{ $failed := .failedPushes | default 0 }}{{ if or $ok $failed (eq (.status | default "") "NotStarted") }}{{ $ok }} / {{ $failed }}{{ end }}{{ end }}
+    priority: 3
+    type: string
+  - name: Last Error
+    pathTemplate: |
+      {{ $error := "" }}{{ $time := "" }}
+      {{ with .spec.pitr }}{{ if eq (.status | default "") "Failing" }}{{ with .lastFailure }}{{ $error = .error | default "" }}{{ end }}{{ end }}{{ end }}
+      {{ if not $error }}{{ range .spec.sessions }}{{ with .lastBackup }}{{ if and (eq (.phase | default "") "Failed") .error (gt (.startTime | default "0") $time) }}{{ $time = .startTime | default "0" }}{{ $error = .error }}{{ end }}{{ end }}{{ end }}{{ end }}
+      {{ $error }}
+    priority: 3
+    type: string
+  defaultView: true
+  resource:
+    group: ui.kubestash.com
+    kind: BackupOverview
+    name: backupoverviews
+    scope: Namespaced
+    version: v1alpha1

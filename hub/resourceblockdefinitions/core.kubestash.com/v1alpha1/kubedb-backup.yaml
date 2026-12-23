@@ -5,6 +5,36 @@ metadata:
 spec:
   blocks:
   - actions:
+      create: Never
+    displayMode: List
+    kind: Connection
+    name: Backup Overview
+    query:
+      raw: |-
+        query Find($src: String!, $targetGroup: String!, $targetKind: String!) {
+          find(oid: $src) {
+            backup_via(group: "core.kubestash.com", kind: "BackupConfiguration") {
+              refs: view(group: $targetGroup, kind: $targetKind) {
+                namespace
+                name
+              }
+            }
+          }
+        }
+      type: GraphQL
+    ref:
+      group: ui.kubestash.com
+      kind: BackupOverview
+    requiredFeatureSets:
+      opscenter-backup:
+      - kubestash
+      - kubestash-opscenter
+    view:
+      name: ui.kubestash.com-v1alpha1-backupoverviews
+      sort:
+        fieldName: Name
+        order: Ascending
+  - actions:
       create: Always
     displayMode: List
     kind: Connection
