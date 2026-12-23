@@ -289,6 +289,15 @@ spec:
       apiVersion: kubedb.com/v1alpha2
       kind: ZooKeeper
     type: MatchRef
+  - labels:
+    - view
+    nameTemplate: '{.metadata.name}'
+    namespace:
+      path: metadata.namespace
+    target:
+      apiVersion: ui.kubestash.com/v1alpha1
+      kind: BackupOverview
+    type: MatchName
   resource:
     group: core.kubestash.com
     kind: BackupConfiguration
