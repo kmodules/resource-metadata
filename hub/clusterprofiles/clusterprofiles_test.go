@@ -59,7 +59,10 @@ func TestPatchConsoleProfileListsPrerequisites(t *testing.T) {
 // the databases it manages (KubeDB), the gateway that exposes them
 // (catalog-manager, service-gateway-presets, external-dns-operator), their
 // backups (KubeStash) and the per-session logins (KubeVault, and the cluster's
-// own Vault server, which catalog-manager connects the databases to).
+// own Vault server, which catalog-manager connects the databases to). KubeDB's
+// UI needs kubedb-ui-presets and kubedb-opscenter (with panopticon and the
+// Grafana operator), and the web admin tools catalog-manager installs for a
+// database need keda.
 func TestTrustConsoleProfileListsPrerequisites(t *testing.T) {
 	cp, err := LoadInternalByName("trust-console")
 	if err != nil {
@@ -69,8 +72,10 @@ func TestTrustConsoleProfileListsPrerequisites(t *testing.T) {
 	want := map[string][]string{
 		"opscenter-backup":            {"kubestash", "stash-presets"},
 		"opscenter-core":              {"license-proxyserver"},
-		"opscenter-datastore":         {"kubedb"},
+		"opscenter-cost":              {"keda", "keda-add-ons-http"},
+		"opscenter-datastore":         {"kubedb", "kubedb-opscenter", "kubedb-ui-presets"},
 		"opscenter-networking":        {"external-dns-operator"},
+		"opscenter-observability":     {"grafana-operator", "monitoring-operator", "panopticon"},
 		"opscenter-secret-management": {"kubevault", "service-vault"},
 		"opscenter-security":          {"cert-manager", "cert-manager-csi-driver-cacerts", "trust-console-agent"},
 		"opscenter-tools":             {"sidekick"},
