@@ -10,10 +10,19 @@ spec:
     - stash-presets
     opscenter-core:
     - license-proxyserver
+    opscenter-cost:
+    - keda
+    - keda-add-ons-http
     opscenter-datastore:
     - kubedb
+    - kubedb-opscenter
+    - kubedb-ui-presets
     opscenter-networking:
     - external-dns-operator
+    opscenter-observability:
+    - grafana-operator
+    - monitoring-operator
+    - panopticon
     opscenter-secret-management:
     - kubevault
     - service-vault
